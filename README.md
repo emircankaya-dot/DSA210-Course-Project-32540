@@ -33,6 +33,20 @@ Rakiplerin kullanıcı adlarını repoda tutmadım, hepsini `opp_001` gibi kodla
 
 Fark 2021'den 2026'ya biraz daraldı (0,074'ten 0,060'a). Ama bu küçük bir değişim. Welch t-testi p = 0,60, Mann-Whitney testi p = 0,61. Yani bu veriyle "gelişim" ya da "gerileme" demek mümkün değil.
 
+### Zaman içinde nasıl değişti?
+
+Bu grafik maçları oynadığım sırayla takip ediyor. Her maçta gerçek skordan beklenen skoru çıkarıyorum: kazandığım maçta fark pozitif, kaybettiğim maçta negatif oluyor. Tek tek maçlar çok oynak olduğu için her noktada son 100 maçın ortalamasını çiziyorum. Çizgi sıfırın üstündeyse o anki son 100 maçta beklentinin üzerinde oynamışım, altındaysa altında.
+
+Üstteki iki grafik dönem özetini veriyor: 2021 ve 2026 için gerçek ve beklenen skor, ve aradaki farkın güven aralığı. Alttaki iki grafik ise farkın maç sırasına göre nasıl değiştiğini gösteriyor.
+
+![Dönem özeti ve maç sırasına göre sapma](figures/rolling_diff_explained.png)
+
+2021'de çizgi neredeyse baştan sona sıfırın üstünde kalıyor. Sadece oyunun en başında hafifçe altına iniyor, sonra kabaca 0,05 ile 0,15 arasında dalgalanıyor. 800. maç civarında kısa bir düşüş var ama sonra tekrar yükseliyor.
+
+2026'da tablo farklı. İlk yaklaşık 90 maçta çizgi belirgin şekilde sıfırın altında (en düşük yaklaşık −0,12), sonra yukarı çıkıp çoğunlukla üstte kalıyor ve sonda yaklaşık 0,18'e ulaşıyor.
+
+Bu, 2026'nın başında rating'imin o dönemde gerçek gücümün üzerinde kaldığını ya da bir düşüş yaşadığımı düşündürebilir. Ama bu yoruma dayanacak kadar veri yok: 2026'nın 427 maçının sadece ilk 90 kadarı bu aralıkta ve o bölüm de oldukça dalgalı.
+
 ### Rakibin gücüne göre ne oluyor?
 
 ![Rating farkı bandına göre sapma](figures/diff_by_rating_gap.png)
@@ -69,7 +83,6 @@ En sık oynadığım açılışlar:
 
 Önceki maç kaybettikten sonra kazanma oranım 2021'de 0,598, galibiyetten sonra 0,573. 2026'da bu oranlar 0,549 ve 0,590. Fark küçük ve anlamlı değil (p = 0,40–0,47), yani "kaybedince toparlıyorum" ya da "kazanınca gevşiyorum" diyebileceğim bir kanıt yok.
 
-![100 maçlık hareketli ortalama](figures/rolling_diff.png)
 
 ## Sınırlılıklar
 
