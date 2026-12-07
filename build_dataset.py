@@ -10,7 +10,7 @@ import csv
 import re
 import sys
 
-USER = "chunkguy"
+USER = "chunkguy"  # default; override with --user
 HEADER_RE = re.compile(r'^\[(\w+) "(.*)"\]$')
 
 
@@ -138,4 +138,12 @@ def main(paths, out_csv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[2:], sys.argv[1])
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build a clean 5-minute blitz dataset from Chess.com PGN exports.")
+    parser.add_argument("output_csv", help="path of the CSV file to write")
+    parser.add_argument("pgn_files", nargs="+", help="one or more PGN export files")
+    parser.add_argument("--user", default="chunkguy", help="your Chess.com username (default: chunkguy)")
+    args = parser.parse_args()
+    USER = args.user  # module-level value used by main()
+    main(args.pgn_files, args.output_csv)

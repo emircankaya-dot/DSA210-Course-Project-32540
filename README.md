@@ -143,6 +143,35 @@ A note: the Elo expected score counts a draw as half a point, so it isn't exactl
 - The opening results rest on small samples and many comparisons, so they're exploratory only.
 - The prediction model is trained mostly on 2021 data and tested on 2026 data. That makes the test a cross-period generalisation check, which makes the task harder.
 
+## Data dictionary
+
+Each row of `data/clean_blitz_5min.csv` is one game, seen from my point of view:
+
+| Column | Meaning |
+|---|---|
+| `date` | Date the game was played (YYYY-MM-DD) |
+| `end_time_utc` | Time the game ended (UTC) |
+| `my_color` | `white` or `black` |
+| `opponent_id` | Anonymous opponent code (`opp_001` …) |
+| `my_elo` | My rating at the start of the game |
+| `opp_elo` | Opponent's rating at the start of the game |
+| `elo_diff` | `opp_elo − my_elo` |
+| `expected_score` | Elo expected score: `1 / (1 + 10^((opp_elo − my_elo) / 400))` |
+| `score` | Actual result for me: 1 = win, 0.5 = draw, 0 = loss |
+| `termination` | How the game ended (checkmate, resignation, time, draw type) |
+| `plies` | Number of half-moves in the game |
+| `opening_first4` | First four half-moves in SAN, used to group openings |
+
+## Privacy and ethics
+
+The data is my own Chess.com game history, so it is personal data that I'm allowed to use. Before publishing I did three things:
+
+- Replaced every opponent's username with an anonymous code.
+- Removed usernames from the termination text as well.
+- Kept the raw PGN files out of the repository.
+
+The repository only contains anonymised data and the code that reproduces the analysis.
+
 ## Tests
 
 The data-preparation helpers have small unit tests (Elo expected score, move counting, opening extraction, and time sorting):
@@ -168,7 +197,7 @@ README.md                     This file
 
 ```bash
 pip install -r requirements.txt
-python3 build_dataset.py data/clean_blitz_5min.csv <pgn_file_1> <pgn_file_2>
+python3 build_dataset.py data/clean_blitz_5min.csv <pgn_file_1> <pgn_file_2> --user <your_chess_com_username>
 python3 analyze.py data/clean_blitz_5min.csv
 ```
 
