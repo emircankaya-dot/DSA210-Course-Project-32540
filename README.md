@@ -1,1 +1,101 @@
-# DSA210-Course-Project-32540
+# Blitz'te rating'imin üstünde mi oynuyorum? 2021 ve 2026 karşılaştırması
+
+Satranç oynamaya uzun süredir ara ara devam ediyorum ve bir süredir kendime şunu soruyordum: rating'im bana göre oynadığım gücü yansıtıyor mu? Bu proje tam olarak bunu ölçmek için yaptığım bir analiz.
+
+**Kısaca bulgu:** 5 dakikalık blitz maçlarında rating'im beklenenin biraz üzerinde skor almışım. 2021'de +0,074, 2026'da +0,060 fark var. İki dönem arasındaki fark ise istatistiksel olarak anlamlı değil (p ≈ 0,60).
+
+## Ne sormaya çalıştım?
+
+Her maçta iki oyuncunun rating'ine bakarak Elo formülüyle beklenen skoru hesaplayabiliyorsun. Benim sorum şuydu: gerçek sonuçlarım bu beklentiden sistematik olarak sapıyor mu, ve bu sapma 2021'den 2026'ya değişti mi?
+
+## Veri
+
+Verinin tamamı Chess.com'daki kendi maç geçmişimden geliyor. PGN olarak dışa aktardım, iki dosyayı birleştirip tekrarları kaldırdım.
+
+Analizde sadece 5 dakikalık (300 saniye) Live Chess maçlarını tuttum. Terk edilen maçları, yazışmalı oyunları ve bot maçlarını çıkardım, çünkü bunlar rating'i anlamlı bir şekilde yansıtmıyor.
+
+Sonunda 1.359 maç kaldı: 932 tanesi 2021 (Haziran–Aralık), 427 tanesi 2026 (Mart–Aralık). 2023 ve 2025'te sadece 8 maç vardı, o yüzden onları analize katmadım.
+
+Rakiplerin kullanıcı adlarını repoda tutmadım, hepsini `opp_001` gibi kodlarla değiştirdim. Beklenen skor her maç için maç anındaki iki rating'den hesaplandı: `1 / (1 + 10^((rakip − ben) / 400))`.
+
+## Bulgular
+
+### Beklentinin ne kadar üzerinde?
+
+| Dönem | Maç | Gerçek skor | Beklenen skor | Fark | %95 güven aralığı |
+|---|---|---|---|---|---|
+| 2021 | 932 | 0,581 | 0,507 | +0,074 | [+0,045; +0,104] |
+| 2026 | 427 | 0,566 | 0,506 | +0,060 | [+0,019; +0,103] |
+
+İki dönemde de güven aralığı sıfırın dışında kalıyor, yani bu farkın tesadüf olma ihtimali düşük görünüyor.
+
+### Dönemler arasında bir değişim var mı?
+
+Fark 2021'den 2026'ya biraz daraldı (0,074'ten 0,060'a). Ama bu küçük bir değişim. Welch t-testi p = 0,60, Mann-Whitney testi p = 0,61. Yani bu veriyle "gelişim" ya da "gerileme" demek mümkün değil.
+
+### Rakibin gücüne göre ne oluyor?
+
+![Rating farkı bandına göre sapma](figures/diff_by_rating_gap.png)
+
+| Rating farkı (rakip − ben) | Maç | Gerçek | Beklenen | Fark |
+|---|---|---|---|---|
+| Çok zayıf rakip (< −150) | 22 | 1,000 | 0,777 | +0,223 |
+| Zayıf rakip (−150 … −50) | 187 | 0,866 | 0,616 | +0,250 |
+| Eşit (−50 … +50) | 986 | 0,574 | 0,501 | +0,073 |
+| Güçlü rakip (+50 … +150) | 152 | 0,194 | 0,389 | −0,195 |
+| Çok güçlü rakip (> +150) | 12 | 0,250 | 0,222 | +0,028 |
+
+Bu tablo beni en çok düşündüren kısım. Zayıf rakiplere karşı beklentinin çok üzerinde kazanıyorum, ama kendimden 50–150 puan güçlü rakiplere karşı beklentinin belirgin altında kalıyorum. Bunun sebebi rating'in bu seviyede tam oturmamış olması olabilir, ya da blitz'de güçlü rakiplere karşı oyun stilimin değişmesi olabilir. Bunu bu veriyle kesinleştiremem.
+
+![Gerçek skor − beklenen skor dağılımı](figures/score_minus_expected_hist.png)
+
+### Maçlar nasıl bitiyor?
+
+- Kazandığım maçların çoğu teslimle (2021: 275) ya da matla (2021: 132) bitiyor.
+- Kaybettiğim maçların büyük kısmı matla bitiyor (2021: 252).
+- Zaman aşımıyla kazandığım maç sayısı 2021'de 106, 2026'da 36. Zaman aşımıyla kaybettiğim maçlar ise 38'den 24'e düşmüş.
+- Beraberlikler 2021'de 56, 2026'da 24.
+
+### Açılışlar
+
+En sık oynadığım açılışlar:
+- `e4 d5 exd5 Qxd5` (Scandinavian): 105 maç
+- `d4 d5 Nf3 Nc6`: 87 maç
+- `e4 e5 Nf3 d6`: 61 maç
+
+Çoğunda beklentinin üzerinde skor almışım. Örneğin `d4 d5 Nf3 Nc6` ile 2021'de 0,690 gerçek skor, 0,504 beklenen skor var. Ama bu örneklemler küçük (15–96 maç) ve birçok açılışı karşılaştırdığım için bunları kesin yorumlamıyorum, sadece bir ipucu olarak görüyorum.
+
+### Seri etkisi var mı?
+
+Önceki maç kaybettikten sonra kazanma oranım 2021'de 0,598, galibiyetten sonra 0,573. 2026'da bu oranlar 0,549 ve 0,590. Fark küçük ve anlamlı değil (p = 0,40–0,47), yani "kaybedince toparlıyorum" ya da "kazanınca gevşiyorum" diyebileceğim bir kanıt yok.
+
+![100 maçlık hareketli ortalama](figures/rolling_diff.png)
+
+## Sınırlılıklar
+
+- 2022 ve 2024'te hiç maç yok, 2023 ve 2025'te de çok az. Yani bu analiz 5 yıllık sürekli bir gelişim ölçümü değil, iki ayrı dönemin karşılaştırması.
+- PGN dosyasında hamle başına süre bilgisi yok, o yüzden zaman yönetimini analiz edemedim.
+- Rating'in bu seviyede ne kadar istikrarlı olduğunu tam bilmiyorum. Beklenen skor sadece maç anındaki rating'e dayanıyor.
+- Maçlar birbirinden tamamen bağımsız olmayabilir, bu yüzden güven aralıkları biraz daha geniş olabilir.
+- Açılış sonuçları küçük örneklere dayanıyor ve çoklu karşılaştırma yapıldığı için keşifsel.
+
+## Dosyalar
+
+```
+data/clean_blitz_5min.csv     Anonim temizlenmiş veri (analizde 1.359 maç kullanıldı)
+build_dataset.py              PGN'den CSV'ye temizleme
+analyze.py                    İstatistik ve grafikler
+results/results.json          Sayısal sonuçlar
+figures/                      Grafikler
+requirements.txt              Bağımlılıklar
+```
+
+## Nasıl çalıştırılır
+
+```bash
+pip install -r requirements.txt
+python3 build_dataset.py data/clean_blitz_5min.csv <pgn_dosyası_1> <pgn_dosyası_2>
+python3 analyze.py data/clean_blitz_5min.csv
+```
+
+Ham PGN dosyaları repoda yok, çünkü rakiplerin kullanıcı adlarını içeriyorlar. Kendi Chess.com dışa aktarımını kullanarak aynı sonuçları üretebilirsin.
