@@ -36,6 +36,17 @@ def parse_pgn(path):
         yield headers, " ".join(moves)
 
 
+def time_to_seconds(t):
+    """'9:53:37 GMT+0000' -> seconds since midnight (handles 1-digit hours)."""
+    h, m, sec = (int(x) for x in t.split(" ")[0].split(":"))
+    return h * 3600 + m * 60 + sec
+
+
+def expected_score(my_elo, opp_elo):
+    """Elo expected score for the player with my_elo against opp_elo."""
+    return 1 / (1 + 10 ** ((opp_elo - my_elo) / 400))
+
+
 def count_plies(movetext):
     """Count half-moves, ignoring move numbers and the result token."""
     tokens = re.sub(r"\{[^}]*\}", "", movetext).split()
@@ -100,7 +111,7 @@ def main(paths, out_csv):
             score = {"0-1": 1.0, "1-0": 0.0}.get(result, 0.5)
         if opp not in opp_ids:
             opp_ids[opp] = f"opp_{len(opp_ids) + 1:03d}"
-        expected = 1 / (1 + 10 ** ((opp_elo - my_elo) / 400))
+        expected = expected_score(my_elo, opp_elo)
         out.append({
             "date": h["Date"].replace(".", "-"),
             "end_time_utc": h.get("EndTime", ""),
@@ -117,7 +128,7 @@ def main(paths, out_csv):
             "opening_first4": opening_key(moves),
         })
 
-    out.sort(key=lambda r: (r["date"], r["end_time_utc"]))
+    out.sort(key=lambda r: (r["date"], time_to_seconds(r["end_time_utc"])))
     with open(out_csv, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
         writer.writeheader()

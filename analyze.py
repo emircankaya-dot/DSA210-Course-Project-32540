@@ -19,8 +19,10 @@ os.makedirs(FIG, exist_ok=True)
 rng = np.random.default_rng(42)
 
 df = pd.read_csv(CSV)
-df["dt"] = pd.to_datetime(df["date"] + " " + df["end_time_utc"].str.slice(0, 8),
-                          errors="coerce")
+df["dt"] = pd.to_datetime(
+    df["date"] + " " + df["end_time_utc"].str.slice(0, 8).str.strip().str.zfill(8),
+    format="%Y-%m-%d %H:%M:%S", errors="coerce")
+assert df["dt"].notna().all(), "timestamp parse failed"
 df = df.sort_values("dt").reset_index(drop=True)
 df["era"] = np.where(df["date"].str.startswith("2021"), "2021",
                      np.where(df["date"].str.startswith("2026"), "2026", "other"))
@@ -145,17 +147,7 @@ plt.xticks(rotation=20)
 fig.tight_layout()
 fig.savefig(f"{FIG}/diff_by_rating_gap.png", dpi=150)
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
-for ax, era in zip(axes, ["2021", "2026"]):
-    sub = df[df.era == era].reset_index(drop=True)
-    rolling = sub["diff"].rolling(100, min_periods=30).mean()
-    ax.plot(range(len(rolling)), rolling.values, color="#4C72B0")
-    ax.axhline(0, color="black", lw=1)
-    ax.set_title(f"{era} — 100 maçlık hareketli ortalama (n={len(sub)})")
-    ax.set_xlabel("maç sırası")
-axes[0].set_ylabel("gerçek − beklenen")
-fig.tight_layout()
-fig.savefig(f"{FIG}/rolling_diff.png", dpi=150)
+
 
 with open("results/results.json", "w", encoding="utf-8") as fh:
     json.dump(res, fh, indent=2, ensure_ascii=False, default=str)
@@ -212,3 +204,38 @@ for j, era in enumerate(eras):
 fig.suptitle("Yeşil: beklentinin üstünde, kırmızı: altında. Çizgi her maçta son 100 maçın ortalama sapmasını gösterir.", fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.96])
 fig.savefig(f"{FIG}/rolling_diff_explained.png", dpi=150)
+
+# 10) Hypotheses: explicit verdicts stored in results.json
+with open("results/results.json", encoding="utf-8") as fh:
+    res = json.load(fh)
+strong = df[df.gap_band == "stronger_opp"]["diff"]
+strong_ci = boot_ci(strong) if len(strong) > 0 else [None, None]
+avg = res["actual_vs_expected"]
+h1_ok = all(avg[e]["diff_ci95"][0] > 0 for e in ["2021", "2026"])
+h2_ok = res["era_comparison"]["welch_t_p"] < 0.05
+h3_ok = strong_ci[1] is not None and strong_ci[1] < 0
+res["hypotheses"] = {
+    "H1_above_expectation_in_both_eras": {
+        "verdict": "destekleniyor" if h1_ok else "desteklenmiyor",
+        "detail": "her iki dönemde de güven aralığının alt sınırı 0'ın üstünde"},
+    "H2_era_difference": {
+        "verdict": "destekleniyor" if h2_ok else "desteklenmiyor",
+        "detail": f"Welch p = {res['era_comparison']['welch_t_p']}"},
+    "H3_underperformance_vs_stronger_opponents": {
+        "verdict": "destekleniyor" if h3_ok else "desteklenmiyor",
+        "detail": f"güçlü rakip bandı, ortalama fark {round(float(strong.mean()), 4)}, %95 CI {[round(v, 4) for v in strong_ci]}, n={len(strong)}"},
+}
+with open("results/results.json", "w", encoding="utf-8") as fh:
+    json.dump(res, fh, indent=2, ensure_ascii=False, default=str)
+
+# 11) Rating over time, per era
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
+for ax, era in zip(axes, ["2021", "2026"]):
+    sub = df[df.era == era].reset_index(drop=True)
+    ax.plot(range(len(sub)), sub["my_elo"], color="#4C72B0", lw=1.5)
+    ax.set_title(f"{era}: kendi rating'im maç sırasına göre (n={len(sub)})")
+    ax.set_xlabel("maç sırası")
+    ax.set_ylabel("rating")
+    ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig(f"{FIG}/rating_over_time.png", dpi=150)
