@@ -258,16 +258,98 @@
   },
   "hypotheses": {
     "H1_above_expectation_in_both_eras": {
-      "verdict": "destekleniyor",
-      "detail": "her iki dönemde de güven aralığının alt sınırı 0'ın üstünde"
+      "verdict": "supported",
+      "detail": "the lower bound of the 95% CI is above 0 in both periods"
     },
     "H2_era_difference": {
-      "verdict": "desteklenmiyor",
+      "verdict": "not supported",
       "detail": "Welch p = 0.5963"
     },
     "H3_underperformance_vs_stronger_opponents": {
-      "verdict": "destekleniyor",
-      "detail": "güçlü rakip bandı, ortalama fark -0.1952, %95 CI [-0.2551, -0.1293], n=152"
+      "verdict": "supported",
+      "detail": "stronger-opponent band, mean deviation -0.1952, 95% CI [-0.2551, -0.1293], n=152"
+    }
+  },
+  "color_effect": {
+    "black": {
+      "n": 684.0,
+      "actual": 0.549,
+      "expected": 0.5023,
+      "diff": 0.0467
+    },
+    "white": {
+      "n": 675.0,
+      "actual": 0.603,
+      "expected": 0.5102,
+      "diff": 0.0928
+    }
+  },
+  "time_of_day_effect": {
+    "night": {
+      "n": 65.0,
+      "actual": 0.6,
+      "expected": 0.512,
+      "diff": 0.088
+    },
+    "morning": {
+      "n": 406.0,
+      "actual": 0.6034,
+      "expected": 0.5102,
+      "diff": 0.0932
+    },
+    "afternoon": {
+      "n": 477.0,
+      "actual": 0.5472,
+      "expected": 0.5014,
+      "diff": 0.0458
+    },
+    "evening": {
+      "n": 411.0,
+      "actual": 0.5779,
+      "expected": 0.5069,
+      "diff": 0.071
+    }
+  },
+  "predictive_model": {
+    "train_n": 951,
+    "test_n": 408,
+    "test_win_rate": 0.5466,
+    "train_end_date": "2026-03-18",
+    "test_start_date": "2026-03-18",
+    "test_era_counts": {
+      "2026": 408
+    },
+    "baseline_constant": {
+      "accuracy": 0.5466,
+      "log_loss": 0.6888
+    },
+    "baseline_elo_expected": {
+      "accuracy": 0.7941,
+      "log_loss": 0.6338
+    },
+    "baseline_logreg_elo_only": {
+      "accuracy": 0.8015,
+      "log_loss": 0.5525
+    },
+    "logistic_regression": {
+      "accuracy": 0.7696,
+      "log_loss": 0.5543,
+      "coefficients": {
+        "elo_diff": -0.0167,
+        "my_elo": 0.002,
+        "is_white": 0.1511,
+        "hour": 0.0116
+      }
+    },
+    "random_forest": {
+      "accuracy": 0.7843,
+      "log_loss": 0.5508,
+      "feature_importance": {
+        "elo_diff": 0.793,
+        "my_elo": 0.1368,
+        "is_white": 0.0131,
+        "hour": 0.0571
+      }
     }
   }
 }
