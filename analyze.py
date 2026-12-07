@@ -145,16 +145,70 @@ plt.xticks(rotation=20)
 fig.tight_layout()
 fig.savefig(f"{FIG}/diff_by_rating_gap.png", dpi=150)
 
-fig, ax = plt.subplots(figsize=(9, 4.5))
-rolling = df.set_index("dt")["diff"].rolling(100, min_periods=30).mean()
-ax.plot(rolling.index, rolling.values, color="#4C72B0")
-ax.axhline(0, color="black", lw=1)
-ax.set_title("Hareketli ortalama (100 maç): gerçek − beklenen")
-fig.autofmt_xdate()
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+for ax, era in zip(axes, ["2021", "2026"]):
+    sub = df[df.era == era].reset_index(drop=True)
+    rolling = sub["diff"].rolling(100, min_periods=30).mean()
+    ax.plot(range(len(rolling)), rolling.values, color="#4C72B0")
+    ax.axhline(0, color="black", lw=1)
+    ax.set_title(f"{era} — 100 maçlık hareketli ortalama (n={len(sub)})")
+    ax.set_xlabel("maç sırası")
+axes[0].set_ylabel("gerçek − beklenen")
 fig.tight_layout()
 fig.savefig(f"{FIG}/rolling_diff.png", dpi=150)
-
 
 with open("results/results.json", "w", encoding="utf-8") as fh:
     json.dump(res, fh, indent=2, ensure_ascii=False, default=str)
 print(json.dumps(res, indent=2, ensure_ascii=False, default=str))
+
+# 9) Explanatory figure: per-game sapma, rolling mean and per-era summary with CI
+fig = plt.figure(figsize=(13, 8))
+gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.1])
+
+ax0 = fig.add_subplot(gs[0, 0])
+eras = ["2021", "2026"]
+act = [df[df.era == e].score.mean() for e in eras]
+exp_ = [df[df.era == e].expected_score.mean() for e in eras]
+x = np.arange(len(eras))
+ax0.bar(x - 0.18, act, 0.36, label="Gerçek skor", color="#4C72B0")
+ax0.bar(x + 0.18, exp_, 0.36, label="Beklenen skor (Elo)", color="#BBBBBB")
+for i, e in enumerate(eras):
+    ax0.text(i - 0.18, act[i] + 0.01, f"{act[i]:.3f}", ha="center", fontsize=9)
+    ax0.text(i + 0.18, exp_[i] + 0.01, f"{exp_[i]:.3f}", ha="center", fontsize=9)
+ax0.set_xticks(x, eras)
+ax0.set_ylim(0, 0.7)
+ax0.set_title("Dönem bazında gerçek ve beklenen skor")
+ax0.legend(loc="upper right", fontsize=8)
+
+ax1 = fig.add_subplot(gs[0, 1])
+ci_vals = [res["actual_vs_expected"][e]["diff"] for e in eras]
+ci_lo = [res["actual_vs_expected"][e]["diff_ci95"][0] for e in eras]
+ci_hi = [res["actual_vs_expected"][e]["diff_ci95"][1] for e in eras]
+err = [[v - lo for v, lo in zip(ci_vals, ci_lo)], [hi - v for v, hi in zip(ci_vals, ci_hi)]]
+ax1.bar(x, ci_vals, 0.5, color="#55A868")
+ax1.errorbar(x, ci_vals, yerr=err, fmt="none", ecolor="black", capsize=6)
+ax1.axhline(0, color="black", lw=1)
+for i, v in enumerate(ci_vals):
+    ax1.text(i + 0.06, v, f"+{v:.3f}", ha="left", va="center", fontsize=9)
+ax1.set_xticks(x, eras)
+ax1.set_ylim(-0.02, 0.16)
+ax1.set_title("Beklentinin üstündeki fark (%95 güven aralığı)")
+ax1.set_ylabel("gerçek − beklenen")
+
+for j, era in enumerate(eras):
+    ax = fig.add_subplot(gs[1, j])
+    sub = df[df.era == era].reset_index(drop=True)
+    roll = sub["diff"].rolling(100, min_periods=30).mean()
+    ax.plot(range(len(roll)), roll.values, color="#4C72B0", lw=2, label="100 maçlık ortalama")
+    ax.axhline(0, color="black", lw=1, label="0 = beklentiyle aynı")
+    ax.fill_between(range(len(roll)), 0, roll.values, where=roll.values >= 0, color="#55A868", alpha=0.15)
+    ax.fill_between(range(len(roll)), 0, roll.values, where=roll.values < 0, color="#C44E52", alpha=0.15)
+    ax.set_ylim(-0.25, 0.35)
+    ax.set_title(f"{era}: maç sırasına göre sapma (n={len(sub)})")
+    ax.set_xlabel("maç sırası (oynanan sıra)")
+    ax.set_ylabel("ortalama sapma")
+    ax.legend(loc="lower right", fontsize=8)
+
+fig.suptitle("Yeşil: beklentinin üstünde, kırmızı: altında. Çizgi her maçta son 100 maçın ortalama sapmasını gösterir.", fontsize=10)
+fig.tight_layout(rect=[0, 0, 1, 0.96])
+fig.savefig(f"{FIG}/rolling_diff_explained.png", dpi=150)
