@@ -11,8 +11,8 @@
       "expected": 0.5065,
       "diff": 0.074,
       "diff_ci95": [
-        0.0449,
-        0.1044
+        0.0452,
+        0.1018
       ],
       "diff_std": 0.4499
     },
@@ -22,8 +22,8 @@
       "expected": 0.5055,
       "diff": 0.06,
       "diff_ci95": [
-        0.0189,
-        0.1033
+        0.0167,
+        0.1006
       ],
       "diff_std": 0.4497
     }
@@ -242,18 +242,32 @@
   },
   "streaks": {
     "2021": {
-      "win_rate_after_loss": 0.5978,
+      "win_rate_after_loss": 0.6006,
       "n_after_loss": 363,
-      "win_rate_after_win": 0.5732,
+      "win_rate_after_win": 0.5674,
       "n_after_win": 512,
-      "fisher_p": 0.4716
+      "fisher_p": 0.3135
     },
     "2026": {
-      "win_rate_after_loss": 0.5494,
+      "win_rate_after_loss": 0.5436,
       "n_after_loss": 172,
-      "win_rate_after_win": 0.5895,
+      "win_rate_after_win": 0.5917,
       "n_after_win": 229,
-      "fisher_p": 0.4013
+      "fisher_p": 0.3443
+    }
+  },
+  "hypotheses": {
+    "H1_above_expectation_in_both_eras": {
+      "verdict": "destekleniyor",
+      "detail": "her iki dönemde de güven aralığının alt sınırı 0'ın üstünde"
+    },
+    "H2_era_difference": {
+      "verdict": "desteklenmiyor",
+      "detail": "Welch p = 0.5963"
+    },
+    "H3_underperformance_vs_stronger_opponents": {
+      "verdict": "destekleniyor",
+      "detail": "güçlü rakip bandı, ortalama fark -0.1952, %95 CI [-0.2551, -0.1293], n=152"
     }
   }
 }
