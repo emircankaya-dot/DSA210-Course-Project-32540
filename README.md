@@ -1,142 +1,175 @@
-# Blitz'te rating'imin üstünde mi oynuyorum? 2021 ve 2026 karşılaştırması
+# Do I play above my rating in blitz? A 2021 vs 2026 comparison
 
-Bir süredir satrançta rating'imin gerçekte oynadığım seviyeyi gösterip göstermediğini merak ediyordum. Bu proje, 5 dakikalık blitz maçlarımın verisiyle bunu ölçmeye çalıştığım bir analiz.
+For a while I've been wondering whether my chess rating actually reflects the level I play at. This project is my attempt to measure that using my own 5-minute blitz games.
 
-## Tek bakışta
+## At a glance
 
-- **Soru:** Rating'ime göre beklenen skorun üzerinde mi oynuyorum, ve bu 2021'den 2026'ya değişti mi?
-- **Ana bulgu:** Evet, iki dönemde de beklentinin üzerinde skor almışım (2021: +0,074, 2026: +0,060). Dönemler arasında anlamlı bir fark yok (p ≈ 0,60).
-- **Asıl ilginç kısım:** Güçlü rakiplere karşı beklentinin belirgin altında kalıyorum (−0,195).
+- **Question:** Do I score above what my rating predicts, and did that change between 2021 and 2026?
+- **Main finding:** Yes, in both periods I scored above expectation (2021: +0.074, 2026: +0.060). The difference between the two periods is not statistically significant (p ≈ 0.60).
+- **The most interesting part:** Against stronger opponents I score well below expectation (−0.195).
 
-![Dönem özeti ve maç sırasına göre sapma](figures/rolling_diff_explained.png)
+![Period summary and deviation by game order](figures/rolling_diff_explained.png)
 
-## Hipotezler ve sonuçlar
+## Hypotheses and results
 
-| No | Hipotez | Sonuç |
+| No. | Hypothesis | Result |
 |---|---|---|
-| H1 | İki dönemde de beklentinin üzerinde skor alıyorum | Destekleniyor (güven aralığının alt sınırı iki dönemde de 0'ın üstünde) |
-| H2 | 2021 ve 2026 arasında beklenen-üstü fark değişti | Desteklenmiyor (Welch p = 0,60) |
-| H3 | Güçlü rakiplere karşı beklentinin altında kalıyorum | Destekleniyor (%95 CI [−0,255; −0,129], n = 152) |
+| H1 | I score above expectation in both periods | Supported (the lower bound of the 95% CI is above 0 in both periods) |
+| H2 | The excess over expectation changed between 2021 and 2026 | Not supported (Welch p = 0.60) |
+| H3 | I score below expectation against stronger opponents | Supported (95% CI [−0.255; −0.129], n = 152) |
+| H4 | Adding colour, time of day and my own rating to the rating difference improves prediction | Not supported (rating difference alone is the best model, see "Prediction model") |
 
-Hipotezlerin ayrıntılı çıktısı `results/results.json` içinde `hypotheses` altında.
+The full output for each hypothesis is stored under `hypotheses` in `results/results.json`.
 
-## Veri
+## Data
 
-Verinin tamamı Chess.com'daki kendi maç geçmişimden geliyor. PGN olarak dışa aktardım, iki dosyayı birleştirdim ve tekrarları kaldırdım.
+All the data comes from my own Chess.com game history. I exported the games as PGN, merged two files, and removed duplicates.
 
-Analize sadece 5 dakikalık (300 saniye) Live Chess maçlarını aldım. Terk edilen maçlar, yazışmalı oyunlar ve bot maçları çıkarıldı. Terk edilen maçları çıkarmamın sebebi, bunların rating'i gerçek gücümü yansıtmadan değiştirmesi.
+For the analysis I kept only 5-minute (300 second) Live Chess games. I removed aborted games, correspondence games, and bot games. Aborted games were removed because their rating changes don't reflect real strength.
 
-Sonunda 1.359 maç kaldı: 932 tanesi 2021 (Haziran–Aralık), 427 tanesi 2026 (Mart–Aralık). 2023 ve 2025'te sadece 8 maç vardı, onları analize katmadım.
+In the end, 1,359 games remained: 932 from 2021 (June–December) and 427 from 2026 (March–December). There were only 8 games in 2023 and 2025, so I left them out of the analysis.
 
-Bu verinin bir kısmı da ders aralarında, ne yapacağımı bilemediğim boşluklarda oynadığım maçlardan oluşuyor. Yani satranç, ders aralarının resmi hobisi.
+Some of this data also comes from games I played between classes, in those random gaps where there was nothing better to do. Chess is basically the official hobby of the break between lectures.
 
-Rakiplerin kullanıcı adlarını repoda tutmadım, `opp_001` gibi kodlarla değiştirdim. Beklenen skor her maçta maç anındaki iki rating'den hesaplandı: `1 / (1 + 10^((rakip − ben) / 400))`.
+I didn't keep opponents' usernames in the repo. I replaced them with codes like `opp_001`. The expected score for each game was calculated from the two ratings at the time of the game using the Elo formula: `1 / (1 + 10^((opponent − me) / 400))`.
 
-## Bulgular
+## Findings
 
-### Beklentinin ne kadar üzerinde?
+### How far above expectation am I?
 
-| Dönem | Maç | Gerçek skor | Beklenen skor | Fark | %95 güven aralığı |
+| Period | Games | Actual score | Expected score | Difference | 95% confidence interval |
 |---|---|---|---|---|---|
-| 2021 | 932 | 0,581 | 0,507 | +0,074 | [+0,045; +0,102] |
-| 2026 | 427 | 0,566 | 0,506 | +0,060 | [+0,017; +0,101] |
+| 2021 | 932 | 0.581 | 0.507 | +0.074 | [+0.045; +0.102] |
+| 2026 | 427 | 0.566 | 0.506 | +0.060 | [+0.017; +0.101] |
 
-İki dönemde de güven aralığı sıfırın dışında kalıyor. Yani bu fark tesadüften çok daha az olası görünüyor.
+In both periods the confidence interval stays above zero, so this difference is unlikely to be random noise.
 
-### Dönemler arasında bir değişim var mı?
+### Did anything change between the two periods?
 
-Fark 2021'den 2026'ya biraz daraldı (0,074'ten 0,060'a). Ama bu küçük bir değişim. Welch t-testi p = 0,60, Mann-Whitney p = 0,61. Yani bu veriyle "gelişim" ya da "gerileme" diyemiyoruz.
+The gap shrank a little from 2021 to 2026 (0.074 down to 0.060). That's a small change, though. Welch's t-test gives p = 0.60 and the Mann-Whitney test gives p = 0.61. So from this data I can't say I improved or got worse.
 
-### Rating zaman içinde nasıl değişti?
+### How did my rating change over time?
 
-![Rating'in maç sırasına göre değişimi](figures/rating_over_time.png)
+![My rating by game order](figures/rating_over_time.png)
 
-2021'de rating 634'ten başlıyor, ilk maçlarda çok hızlı düşüp 242'ye kadar iniyor, sonra kademeli olarak yükseliyor ve 732'ye kadar çıkıyor. Oyunun sonuna doğru 635 civarında bitiyor.
+In 2021 my rating starts at 634, drops very fast in the first games down to 242, then climbs gradually up to 732. It finishes around 635.
 
-2026'da rating 585'ten başlıyor, yaklaşık 30. maçta 406'ya düşüyor, sonra toparlanıp 350. maç civarında yaklaşık 675'e ulaşıyor. Son maçlarda tekrar yaklaşık 534'e geriliyor.
+In 2026 it starts at 585, falls to 406 around game 30, then recovers and reaches about 675 around game 350. In the final games it drops again to about 534.
 
-Bu iki dönemde de başlangıç ve sonlardaki rating değişimleri oldukça oynak. 2026'nın başındaki tek maçlık 702'lik sıçrama da buna örnek. Bu yüzden ilk birkaç maçı beklenen skor analizinde yorumlarken dikkatli olmak gerekiyor.
+Early rating changes are very volatile in both periods. The single-game jump to 702 at the start of 2026 is an example. That's why I'm careful about interpreting the first few games in the expected-score analysis.
 
-### Rakibin gücüne göre ne oluyor?
+### How does it change with opponent strength?
 
-![Rating farkı bandına göre sapma](figures/diff_by_rating_gap.png)
+![Deviation by rating-gap band](figures/diff_by_rating_gap.png)
 
-| Rating farkı (rakip − ben) | Maç | Gerçek | Beklenen | Fark |
+| Rating gap (opponent − me) | Games | Actual | Expected | Difference |
 |---|---|---|---|---|
-| Çok zayıf rakip (< −150) | 22 | 1,000 | 0,777 | +0,223 |
-| Zayıf rakip (−150 … −50) | 187 | 0,866 | 0,616 | +0,250 |
-| Eşit (−50 … +50) | 986 | 0,574 | 0,501 | +0,073 |
-| Güçlü rakip (+50 … +150) | 152 | 0,194 | 0,389 | −0,195 |
-| Çok güçlü rakip (> +150) | 12 | 0,250 | 0,222 | +0,028 |
+| Much weaker opponent (< −150) | 22 | 1.000 | 0.777 | +0.223 |
+| Weaker opponent (−150 … −50) | 187 | 0.866 | 0.616 | +0.250 |
+| Similar (−50 … +50) | 986 | 0.574 | 0.501 | +0.073 |
+| Stronger opponent (+50 … +150) | 152 | 0.194 | 0.389 | −0.195 |
+| Much stronger opponent (> +150) | 12 | 0.250 | 0.222 | +0.028 |
 
-Bu tablo projenin en çok düşündüren kısmı. Zayıf rakiplere karşı beklentinin çok üzerinde kazanıyorum ama kendimden 50–150 puan güçlü rakiplere karşı beklentinin belirgin altında kalıyorum. Bunun sebebi rating'in bu seviyede tam oturmamış olması olabilir, ya da blitz'de güçlü rakiplere karşı oyun stilimin değişmesi. Bunu bu veriyle kesinleştiremem.
+This table is the part that makes me think the most. I beat weaker players by far more than expected, but against players 50–150 points above me, I score well below expectation. The reason could be that my rating doesn't fit this level well, or that my style changes in blitz against stronger players. I can't settle that with this data.
 
-![Gerçek skor − beklenen skor dağılımı](figures/score_minus_expected_hist.png)
+![Distribution of actual minus expected score](figures/score_minus_expected_hist.png)
 
-### Maç sırasına göre sapma
+### Colour and time of day
 
-Açıklayıcı grafikteki alt iki çizgi, her maçta son 100 maçın ortalama sapmasını gösteriyor. Çizgi sıfırın üstündeyse o anki son 100 maçta beklentinin üzerinde oynamışım, altındaysa altında.
+I score noticeably better with the white pieces:
 
-- **2021:** Çizgi başta sıfıra yakın, sonra çoğunlukla sıfırın üstünde kalıyor. Yaklaşık 440. maç civarında sıfıra çok yakın bir dip var, sonra yükselip 780. maç civarında yaklaşık 0,17 ile tepe yapıyor ve sona doğru yaklaşık 0,10 seviyesinde bitiyor.
-- **2026:** Başlangıçta çizgi belirgin şekilde sıfırın altında (en düşük yaklaşık −0,10, 30–70. maçlar arası). Yaklaşık 95. maçta sıfırı geçip yukarı çıkıyor, 300. maç civarında yaklaşık 0,16 ile tepe yapıyor, sonra tekrar düşüp sona doğru sıfıra yaklaşıyor.
+| Colour | Games | Actual | Expected | Difference |
+|---|---|---|---|---|
+| White | 675 | 0.603 | 0.510 | +0.093 |
+| Black | 684 | 0.549 | 0.502 | +0.047 |
 
-Yani 2026'da beklentinin üstünde oynadığım uzun bir dönem var, ama son maçlarda bu avantaj neredeyse kayboluyor. Bunu bir "düşüş" olarak yorumlamak için veri yeterli değil, çünkü son bölümdeki maç sayısı az ve dalgalanma yüksek.
+By time of day, I'm above expectation in every slot. Morning (+0.093) and evening (+0.071) have the biggest gaps, and afternoon (+0.046) the smallest. The night slot has only 65 games, so I don't interpret it.
 
-### Maçlar nasıl bitiyor?
+### Deviation by game order
 
-- Kazandığım maçların çoğu teslimle (2021: 275) ya da matla (2021: 132) bitiyor.
-- Kaybettiğim maçların büyük kısmı matla bitiyor (2021: 252).
-- Zaman aşımıyla kazandığım maç sayısı 2021'de 106, 2026'da 36. Zaman aşımıyla kaybettiğim maçlar ise 38'den 24'e düşmüş.
-- Beraberlikler 2021'de 56, 2026'da 24.
+The two bottom charts in the explanatory figure show the average deviation over the last 100 games at each point. A line above zero means that, over the last 100 games, I was above expectation. Below zero means below.
 
-### Açılışlar
+- **2021:** The line starts near zero and mostly stays above it. Around game 440 it dips to just below zero, then climbs to about 0.17 around game 780 and finishes near 0.10.
+- **2026:** At the start the line is clearly below zero (lowest about −0.10, around games 30–70). It crosses zero around game 95, reaches about 0.16 around game 300, then falls back toward zero by the end.
 
-En sık oynadığım açılışlar:
-- `e4 d5 exd5 Qxd5` (Scandinavian): 105 maç
-- `d4 d5 Nf3 Nc6`: 87 maç
-- `e4 e5 Nf3 d6`: 61 maç
+So in 2026 there's a long stretch where I was above expectation, but the advantage nearly disappears in the last games. I can't call that a decline. The last stretch has fewer games and more variance.
 
-Çoğunda beklentinin üzerinde skor almışım. Örneğin `d4 d5 Nf3 Nc6` ile 2021'de 0,690 gerçek skor, 0,504 beklenen skor var. Ama örneklemler küçük (15–96 maç) ve birçok açılışı karşılaştırdığım için bunları kesin yorumlamıyorum, sadece bir ipucu olarak görüyorum.
+### How games end
 
-### Seri etkisi var mı?
+- Most of the games I win end by resignation (2021: 275) or checkmate (2021: 132).
+- Most of the games I lose end by checkmate (2021: 252).
+- Games I win on time: 106 in 2021, 36 in 2026. Games I lose on time dropped from 38 to 24.
+- Draws: 56 in 2021, 24 in 2026.
 
-Önceki maçı kaybettikten sonra kazanma oranım 2021'de 0,601, galibiyetten sonra 0,567. 2026'da bu oranlar 0,544 ve 0,592. Fark küçük ve anlamlı değil (p = 0,31–0,34). Yani "kaybedince toparlıyorum" ya da "kazanınca gevşiyorum" diyebileceğim bir kanıt yok.
+### Openings
 
-## Sınırlılıklar
+My most played openings (first four moves):
+- `e4 d5 exd5 Qxd5` (Scandinavian): 105 games
+- `d4 d5 Nf3 Nc6`: 87 games
+- `e4 e5 Nf3 d6`: 61 games
 
-- 2022 ve 2024'te hiç maç yok, 2023 ve 2025'te de çok az. Bu analiz 5 yıllık sürekli bir gelişim ölçümü değil, iki ayrı dönemin karşılaştırması.
-- PGN dosyasında hamle başına süre bilgisi yok, o yüzden zaman yönetimini analiz edemedim.
-- Rating'in bu seviyede ne kadar istikrarlı olduğunu tam bilmiyorum. Dönem başlarındaki çok oynak rating değerleri beklenen skoru da etkiliyor olabilir.
-- Maçlar birbirinden tamamen bağımsız olmayabilir, bu yüzden güven aralıkları biraz daha geniş olabilir.
-- Açılış sonuçları küçük örneklere dayanıyor ve çoklu karşılaştırma yapıldığı için keşifsel.
+I score above expectation in most of them. For example, `d4 d5 Nf3 Nc6` in 2021 gives an actual score of 0.690 against an expected 0.504. But the samples are small (15–96 games) and I compared many openings, so I don't treat these as firm conclusions. They're just a hint.
 
-## Testler
+### Is there a streak effect?
 
-Veri hazırlama fonksiyonları için küçük birim testleri var (Elo beklenen skoru, hamle sayımı, açılış çıkarımı ve saat sıralaması):
+After losing the previous game, my win rate in 2021 was 0.601, versus 0.567 after a win. In 2026 those numbers are 0.544 and 0.592. The difference is small and not significant (p = 0.31–0.34). So I have no evidence for "I bounce back after a loss" or "I get complacent after a win".
+
+## Prediction model
+
+Like my friend's project, I added a prediction model. The goal was to see whether I can predict a win using only what's known before the game starts.
+
+- **Target:** Win (a draw counts as "not a win").
+- **Features:** Rating difference, my own rating, colour, and hour. I deliberately left out things only known after the game ends (number of moves, how it ended), since those would be data leakage.
+- **Split:** By time. The first 70% (951 games) is for training, the last 30% (408 games, all from 2026) is for testing. I didn't split randomly, because predicting the future from the past is a more realistic test.
+
+| Model | Accuracy | Log loss |
+|---|---|---|
+| Constant guess (training win rate) | 0.547 | 0.689 |
+| Elo expected score | 0.794 | 0.634 |
+| Logistic regression, rating difference only | 0.802 | 0.553 |
+| Logistic regression, all features | 0.770 | 0.554 |
+| Random forest, all features | 0.784 | 0.551 |
+
+Conclusion: rating difference alone carries almost all the useful information. Adding colour, time and my own rating doesn't meaningfully improve accuracy or log loss. In the random forest, rating difference is by far the most important feature (0.79), followed by my own rating (0.14), while colour and hour add very little.
+
+A note: the Elo expected score counts a draw as half a point, so it isn't exactly a win probability. That makes its log loss a slightly unfair comparison. The fair one is logistic regression on rating difference alone.
+
+## Limitations
+
+- There are no games at all in 2022 and 2024, and only a few in 2023 and 2025. So this isn't a continuous 5-year measurement, it's a comparison of two separate periods.
+- The PGN files don't include per-move clock times, so I couldn't analyse time management.
+- I don't fully know how stable my rating is at this level. The very volatile rating values early in each period may also affect the expected scores.
+- Games aren't completely independent of each other, so the confidence intervals may be a bit too narrow.
+- The opening results rest on small samples and many comparisons, so they're exploratory only.
+- The prediction model is trained mostly on 2021 data and tested on 2026 data. That makes the test a cross-period generalisation check, which makes the task harder.
+
+## Tests
+
+The data-preparation helpers have small unit tests (Elo expected score, move counting, opening extraction, and time sorting):
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-## Dosyalar
+## Files
 
 ```
-data/clean_blitz_5min.csv     Anonim temizlenmiş veri (analizde 1.359 maç kullanıldı)
-build_dataset.py              PGN'den CSV'ye temizleme
-analyze.py                    İstatistik, hipotez sonuçları ve grafikler
-results/results.json          Sayısal sonuçlar ve hipotez çıktıları
-figures/                      Grafikler
-tests/test_basic.py           Birim testleri
-requirements.txt              Bağımlılıklar
-README.md                     Bu dosya
+data/clean_blitz_5min.csv     Anonymised, cleaned data (1,359 games used in the analysis)
+build_dataset.py              Converts PGN files to CSV
+analyze.py                    Statistics, hypothesis results, prediction model and figures
+results/results.json          Numerical results and hypothesis outputs
+figures/                      Charts
+tests/test_basic.py           Unit tests
+requirements.txt              Dependencies (includes scikit-learn)
+README.md                     This file
 ```
 
-## Nasıl çalıştırılır
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python3 build_dataset.py data/clean_blitz_5min.csv <pgn_dosyası_1> <pgn_dosyası_2>
+python3 build_dataset.py data/clean_blitz_5min.csv <pgn_file_1> <pgn_file_2>
 python3 analyze.py data/clean_blitz_5min.csv
 ```
 
-Ham PGN dosyaları repoda yok, çünkü rakiplerin kullanıcı adlarını içeriyorlar. Kendi Chess.com dışa aktarımını kullanarak aynı sonuçları üretebilirsin.
+The raw PGN files aren't in the repo, because they contain opponents' usernames. You can reproduce the same results from your own Chess.com export.
